@@ -14,7 +14,7 @@ from typing import Literal, Union
 DocumentInput = Union[str, bytes]
 
 # Accepted values for the ``format`` parameter.
-Format = Literal["auto", "tei", "jats", "markdown", "xlsx", "docx"]
+Format = Literal["auto", "tei", "jats", "markdown", "xlsx", "docx", "csv", "tsv", "txt"]
 
 # ---------------------------------------------------------------------------
 # Figure anchor ID generation
@@ -544,9 +544,13 @@ _EXT_FORMAT_MAP: dict[str, Format] = {
     ".xlsm": "xlsx",
     ".docx": "docx",
     ".docm": "docx",
+    ".csv": "csv",
+    ".tsv": "tsv",
+    ".txt": "txt",
 }
 
 _OFFICE_FORMATS = ("xlsx", "docx")
+_TEXT_FORMATS = ("csv", "tsv", "txt")
 
 
 def _resolve_format_from_path(path: Path) -> Format:
@@ -581,7 +585,7 @@ def _read_file(
     if not title:
         from agr_abc_document_parsers.converter import is_zip, office_display_name
 
-        if format in _OFFICE_FORMATS or (format == "auto" and is_zip(data)):
+        if format in _OFFICE_FORMATS + _TEXT_FORMATS or (format == "auto" and is_zip(data)):
             title = office_display_name(path.name)
     return data, format, title
 
@@ -622,5 +626,9 @@ def _parse_content(data: DocumentInput, format: Format, title: str = "") -> Docu
         from agr_abc_document_parsers.converter import parse_office
 
         return parse_office(data, source_format=detected, title=title)
+    if detected in _TEXT_FORMATS:
+        from agr_abc_document_parsers.text_parser import parse_text
+
+        return parse_text(data, source_format=detected, title=title)
 
     raise ValueError(f"Unknown format: '{detected}'")

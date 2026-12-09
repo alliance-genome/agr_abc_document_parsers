@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-Shared parsers, emitters, and validators for the AGR ABC Markdown document format. Converts scientific articles from **JATS XML** (PMC/NLM) and **TEI XML** (GROBID/Alliance), plus **Excel (.xlsx)** and **Word (.docx)** supplement files, into a structured Markdown format, and can read that Markdown back into the internal model.
+Shared parsers, emitters, and validators for the AGR ABC Markdown document format. Converts scientific articles from **JATS XML** (PMC/NLM) and **TEI XML** (GROBID/Alliance), plus **Excel (.xlsx)**, **Word (.docx)** and **text (.csv/.tsv/.txt)** supplement files, into a structured Markdown format, and can read that Markdown back into the internal model.
 
 ## Architecture
 
@@ -17,12 +17,13 @@ The pipeline is: `XML / Office file → Document model → Markdown → plain te
 | `tei_parser.py` | TEI XML → `Document`. Handles GROBID-produced TEI files from Alliance S3. |
 | `xlsx_parser.py` | Excel workbook → `Document`. One section per sheet, one table per section. |
 | `docx_parser.py` | Word document → `Document`. Headings → sections, body → paragraphs/lists/tables, footnotes. |
+| `text_parser.py` | .csv / .tsv / .txt → `Document`. Delimited files → one table; text → paragraphs under "Text" (tab-delimited .txt → table). Encoding detection, row/column caps. |
 | `ooxml_utils.py` | Shared OOXML package reader (`zipfile` + lxml) and namespace-tolerant element helpers. |
 | `md_emitter.py` | `Document` → Markdown (AGR ABC format). |
 | `md_reader.py` | Markdown → `Document` (round-trip). |
 | `md_validator.py` | Validates Markdown against the AGR ABC schema. |
 | `plain_text.py` | `Document` → plain text (no formatting). |
-| `converter.py` | High-level API: `convert_xml_to_markdown()`, `convert_office_to_markdown()`, `detect_format()`. |
+| `converter.py` | High-level API: `convert_xml_to_markdown()`, `convert_office_to_markdown()`, `convert_text_to_markdown()`, `detect_format()`. |
 | `xml_utils.py` | Shared XML helpers (`all_text()`, namespace handling). |
 
 ### Key Design Decisions

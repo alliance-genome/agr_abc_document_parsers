@@ -7,10 +7,12 @@ format used across all AGR services for scientific publications.
 from agr_abc_document_parsers.converter import (  # noqa: F401
     convert_office_to_markdown,
     convert_tei_to_markdown_with_provenance,
+    convert_text_to_markdown,
     convert_xml_to_markdown,
     detect_format,
     detect_office_format,
     parse_office,
+    text_format_from_filename,
 )
 from agr_abc_document_parsers.docx_parser import parse_docx  # noqa: F401
 from agr_abc_document_parsers.jats_parser import parse_jats  # noqa: F401
@@ -53,4 +55,9 @@ from agr_abc_document_parsers.plain_text import (  # noqa: F401
     strip_markdown_formatting,
 )
 from agr_abc_document_parsers.tei_parser import parse_tei  # noqa: F401
+from agr_abc_document_parsers.text_parser import (  # noqa: F401
+    parse_delimited,
+    parse_plain_text,
+    parse_text,
+)
 from agr_abc_document_parsers.xlsx_parser import parse_xlsx  # noqa: F401
