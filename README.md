@@ -1,6 +1,6 @@
 # agr-abc-document-parsers
 
-Shared Python library for the Alliance of Genome Resources (AGR) document processing pipeline. Provides parsers, emitters, and validators for the ABC Markdown format — the canonical text representation used across all AGR services for scientific publications. Reads JATS/TEI XML articles as well as Excel (`.xlsx`) and Word (`.docx`) supplement files.
+Shared Python library for the Alliance of Genome Resources (AGR) document processing pipeline. Provides parsers, emitters, and validators for the ABC Markdown format — the canonical text representation used across all AGR services for scientific publications. Reads JATS/TEI XML articles as well as Excel (`.xlsx`), Word (`.docx`) and text (`.csv`, `.tsv`, `.txt`) supplement files.
 
 ## Installation
 
@@ -20,7 +20,7 @@ pip install -e ".[dev]"
 
 The `Document` class provides file-based loading methods that auto-detect
 the format from the file extension (`.tei.gz`, `.nxml.gz`, `.xml`, `.md`,
-`.xlsx`, `.docx`):
+`.xlsx`, `.docx`, `.csv`, `.tsv`, `.txt`):
 
 ```python
 from agr_abc_document_parsers import Document
@@ -130,6 +130,32 @@ doc = parse_office(xlsx_bytes, title="Table S1")
 `convert_xml_to_markdown()` and `detect_format()` also accept Office
 packages (`detect_format` returns `'xlsx'` / `'docx'`), but
 `convert_office_to_markdown()` is preferred because it takes the title.
+
+### Convert .csv / .tsv / .txt supplements to Markdown
+
+Text supplements cannot be told apart by their bytes, so the format comes
+from `source_format` or the file name's extension. Bytes may be gzipped; the
+encoding is detected (byte-order mark, UTF-8, Windows-1252, Latin-1).
+
+* **csv / tsv**: one GFM table, first non-empty row as the header, RFC 4180
+  quoting. A `.csv` whose header line has more tabs or semicolons than commas
+  uses that delimiter. Blank rows and trailing empty cells are dropped.
+* **txt**: paragraphs split on blank lines, under a `## Text` heading (so the
+  first paragraph is not read back as an author line). Lines that Markdown
+  would read as a heading, quote, table row or fence are backslash-escaped.
+  A `.txt` file whose lines mostly share the same non-zero tab count is
+  converted as a table instead.
+* Tables are capped at `text_parser.MAX_TABLE_ROWS` (10,000) data rows and
+  `MAX_TABLE_COLUMNS` (200) columns; a note under the table says how much
+  was left out. Limit the input size before calling if you need to.
+
+```python
+from agr_abc_document_parsers import convert_text_to_markdown, parse_text
+
+markdown = convert_text_to_markdown(csv_bytes, source_format="csv", title="Table S1")
+markdown = convert_text_to_markdown(tsv_gz_bytes, filename="Table_S2.tsv.gz")  # -> "# Table_S2"
+doc = parse_text(txt_bytes, source_format="txt", title="Supplementary Note")
+```
 
 ### Convert TEI with PDF page provenance
 
@@ -242,6 +268,8 @@ from agr_abc_document_parsers import (
 | PMC nXML / JATS | `parse_jats()` | `bytes` (plain or gzipped) |
 | Excel workbook (`.xlsx`, `.xlsm`) | `parse_xlsx()` | `bytes` (plain or gzipped) |
 | Word document (`.docx`, `.docm`) | `parse_docx()` | `bytes` (plain or gzipped) |
+| Delimited text (`.csv`, `.tsv`) | `parse_delimited()` / `parse_text()` | `bytes` (plain or gzipped) or `str` |
+| Plain text (`.txt`) | `parse_plain_text()` / `parse_text()` | `bytes` (plain or gzipped) or `str` |
 | ABC Markdown | `read_markdown()` | `str` |
 
 All parsers produce a common `Document` model that can be emitted as ABC

@@ -26,7 +26,7 @@ _STRIP_PATTERNS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"<sub>(.+?)</sub>", re.I), r"\1"),  # <sub>x</sub>
     (re.compile(r"`(.+?)`"), r"\1"),  # `monospace`
     (re.compile(r"\[([^\]]+)\]\([^)]+\)"), r"\1"),  # [text](url)
-    (re.compile(r"\\([*])"), r"\1"),  # \* → * (unescape)
+    (re.compile(r"\\([*#|>])"), r"\1"),  # \* \# \| \> → unescaped
 ]
 
 # Sentence splitting: split on .!? followed by whitespace + uppercase letter,
